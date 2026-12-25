@@ -1,0 +1,23 @@
+{% import '_includes/forms.twig' as forms %}
+
+{{ forms.checkboxSelectField({
+    label: 'Volumes'|t('search-inside-files'),
+    instructions: 'Which volumes should PDF and Word files be read from? Anyone who can search these assets can find files by the words inside them.'|t('search-inside-files'),
+    name: 'volumes',
+    options: volumes,
+    values: settings.volumes,
+    showAllOption: true,
+    errors: settings.getErrors('volumes'),
+}) }}
+
+{{ forms.textField({
+    label: 'Maximum file size (MB)'|t('search-inside-files'),
+    instructions: 'Bigger files are skipped.'|t('search-inside-files'),
+    name: 'maxFileSize',
+    type: 'number',
+    min: 1,
+    max: 500,
+    size: 5,
+    value: settings.maxFileSize,
+    errors: settings.getErrors('maxFileSize'),
+}) }}

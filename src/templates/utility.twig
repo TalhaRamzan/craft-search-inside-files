@@ -1,0 +1,29 @@
+{% set waiting = (counts.pending ?? 0) + (counts.processing ?? 0) %}
+
+<p>
+    {{ '{n, plural, =1{# file is} other{# files are}} searchable.'|t('search-inside-files', {n: counts.indexed ?? 0}) }}
+    {% if waiting %}{{ '{n, plural, =1{# file is} other{# files are}} waiting in the queue.'|t('search-inside-files', {n: waiting}) }}{% endif %}
+</p>
+
+<form method="post" accept-charset="UTF-8">
+    {{ actionInput('search-inside-files/files/index') }}
+    {{ csrfInput() }}
+    <button type="submit" class="btn submit">{{ 'Read new files'|t('search-inside-files') }}</button>
+    <button type="submit" class="btn" name="force" value="1">{{ 'Read all files again'|t('search-inside-files') }}</button>
+</form>
+
+{% if problems %}
+    <hr>
+    <h2>{{ 'Files without searchable text'|t('search-inside-files') }}</h2>
+    <table class="data fullwidth">
+        <thead><tr><th>{{ 'File'|t('search-inside-files') }}</th><th>{{ 'Reason'|t('search-inside-files') }}</th></tr></thead>
+        <tbody>
+        {% for problem in problems %}
+            <tr>
+                <td><a href="{{ cpUrl('assets/edit/' ~ problem.assetId) }}">{{ problem.filename }}</a></td>
+                <td>{{ problem.message }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
