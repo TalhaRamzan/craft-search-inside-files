@@ -30,12 +30,6 @@ composer require talharamzan/craft-search-inside-files
 php craft plugin/install search-inside-files
 ```
 
-Until the plugin is listed on Packagist, tell Composer where to find it before the first command:
-
-```bash
-composer config repositories.search-inside-files vcs https://github.com/TalhaRamzan/craft-search-inside-files
-```
-
 Existing files are queued right away. Large libraries take a while, depending on your queue.
 
 ## Searching
