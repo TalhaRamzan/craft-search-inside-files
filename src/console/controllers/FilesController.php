@@ -42,6 +42,9 @@ class FilesController extends Controller
         foreach ($documents->getCounts() as $status => $total) {
             $this->stdout(str_pad($status, 12) . $total . PHP_EOL);
         }
+        if ($skipped = $documents->getSkippedVolumes()) {
+            $this->stdout('Volumes that are not read: ' . implode(', ', $skipped) . PHP_EOL);
+        }
         foreach ($documents->getProblems() as $problem) {
             $this->stdout("- {$problem['filename']} (asset {$problem['assetId']}): {$problem['message']}" . PHP_EOL, Console::FG_YELLOW);
         }

@@ -11,6 +11,7 @@ Upload `travel-policy.pdf`, search for "mileage", and Craft finds it. It works i
 - Reads the files you already have when you install it
 - Shows excerpts with the matching words marked
 - Lists the files that have no searchable text, and why
+- Leaves private volumes alone, unless you include them
 - Works on MySQL and Postgres, also for long files
 
 Files are read on your own server, in Craft's queue. Nothing is sent anywhere.
@@ -58,7 +59,11 @@ To search only the text of files, use `filetext:mileage`.
 
 ## Private files
 
-Searching finds a file by the words inside it. If a public page searches a volume with confidential files, visitors can learn which words those files contain. Limit your query to public volumes, as in the example above, or untick the private volumes in **Settings → Plugins → Search Inside Files**.
+Searching finds a file by the words inside it, and Craft's search doesn't check who is searching. So only volumes with public URLs are read, unless you choose others in **Settings → Plugins → Search Inside Files**.
+
+If you include a private volume, limit the queries on your public pages to public volumes, as in the example above. Otherwise visitors can learn which words your private files contain.
+
+If a volume becomes private later, its text is taken out of the search index the next time Craft's queue runs.
 
 ## Commands
 

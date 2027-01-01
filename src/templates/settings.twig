@@ -1,14 +1,31 @@
 {% import '_includes/forms.twig' as forms %}
 
-{{ forms.checkboxSelectField({
+{% set mode = settings.volumes is iterable ? 'custom' : settings.volumes %}
+
+{{ forms.selectField({
     label: 'Volumes'|t('search-inside-files'),
-    instructions: 'Which volumes should PDF and Word files be read from? Anyone who can search these assets can find files by the words inside them.'|t('search-inside-files'),
-    name: 'volumes',
-    options: volumes,
-    values: settings.volumes,
-    showAllOption: true,
+    instructions: 'Which volumes should PDF and Word files be read from?'|t('search-inside-files'),
+    warning: 'Searching finds a file by the words inside it, and Craft doesn’t check who is searching. If you include a private volume, make sure your public search pages don’t search it.'|t('search-inside-files'),
+    name: 'volumes[mode]',
+    value: mode,
+    options: [
+        { label: 'Volumes with public URLs'|t('search-inside-files'), value: 'public' },
+        { label: 'All volumes, also private ones'|t('search-inside-files'), value: '*' },
+        { label: 'Only the volumes I choose'|t('search-inside-files'), value: 'custom' },
+    ],
+    toggle: true,
+    targetPrefix: 'sif-volumes-',
     errors: settings.getErrors('volumes'),
 }) }}
+
+<div id="sif-volumes-custom"{% if mode != 'custom' %} class="hidden"{% endif %}>
+    {{ forms.checkboxSelectField({
+        label: 'Volumes to read'|t('search-inside-files'),
+        name: 'volumes[uids]',
+        options: volumes,
+        values: mode == 'custom' ? settings.volumes : [],
+    }) }}
+</div>
 
 {{ forms.textField({
     label: 'Maximum file size (MB)'|t('search-inside-files'),

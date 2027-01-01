@@ -13,6 +13,7 @@ use craft\events\IndexKeywordsEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterElementSearchableAttributesEvent;
 use craft\services\Elements;
+use craft\services\ProjectConfig;
 use craft\services\Search;
 use craft\services\Utilities;
 use craft\web\twig\variables\CraftVariable;
@@ -40,7 +41,7 @@ class Plugin extends BasePlugin
     /** Extra rows for very long files, only filled on MySQL */
     public const OVERFLOW_ATTRIBUTES = ['filetext2', 'filetext3'];
 
-    public string $schemaVersion = '1.0.0';
+    public string $schemaVersion = '1.1.0';
     public bool $hasCpSettings = true;
 
     public static function config(): array
@@ -88,6 +89,16 @@ class Plugin extends BasePlugin
             }
         });
 
+        // A volume can become private or public later
+        $recheck = function() {
+            if ($this->getSettings()->volumes === Settings::VOLUMES_PUBLIC) {
+                Craft::$app->getQueue()->push(new IndexAll());
+            }
+        };
+        Craft::$app->getProjectConfig()
+            ->onUpdate(ProjectConfig::PATH_FS . '.{uid}', $recheck)
+            ->onUpdate(ProjectConfig::PATH_VOLUMES . '.{uid}', $recheck);
+
         Event::on(Utilities::class, Utilities::EVENT_REGISTER_UTILITIES, function(RegisterComponentTypesEvent $e) {
             $e->types[] = FilesUtility::class;
         });
@@ -117,7 +128,10 @@ class Plugin extends BasePlugin
         return Craft::$app->getView()->renderTemplate('search-inside-files/settings', [
             'settings' => $this->getSettings(),
             'volumes' => array_map(
-                fn($volume) => ['label' => $volume->name, 'value' => $volume->uid],
+                fn($volume) => [
+                    'label' => $volume->getFs()->hasUrls ? $volume->name : Craft::t('search-inside-files', '{name} (private)', ['name' => $volume->name]),
+                    'value' => $volume->uid,
+                ],
                 Craft::$app->getVolumes()->getAllVolumes()
             ),
         ]);

@@ -30,6 +30,7 @@ class FilesUtility extends Utility
         return Craft::$app->getView()->renderTemplate('search-inside-files/utility', [
             'counts' => $documents->getCounts(),
             'problems' => $documents->getProblems(),
+            'skippedVolumes' => $documents->getSkippedVolumes(),
         ]);
     }
 }

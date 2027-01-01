@@ -5,6 +5,13 @@
     {% if waiting %}{{ '{n, plural, =1{# file is} other{# files are}} waiting in the queue.'|t('search-inside-files', {n: waiting}) }}{% endif %}
 </p>
 
+{% if skippedVolumes %}
+    <p>
+        {{ 'Not read: {volumes}.'|t('search-inside-files', {volumes: skippedVolumes|join(', ')}) }}
+        {{ 'You can choose volumes in the plugin settings.'|t('search-inside-files') }}
+    </p>
+{% endif %}
+
 <form method="post" accept-charset="UTF-8">
     {{ actionInput('search-inside-files/files/index') }}
     {{ csrfInput() }}

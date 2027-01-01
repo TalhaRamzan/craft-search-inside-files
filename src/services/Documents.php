@@ -33,9 +33,8 @@ class Documents extends Component
         if (!$asset->id || !$asset->getVolumeId() || !in_array(strtolower($asset->getExtension()), Extractor::EXTENSIONS, true)) {
             return false;
         }
-        $volumes = Plugin::getInstance()->getSettings()->volumes;
 
-        return $volumes === '*' || in_array($asset->getVolume()->uid, (array)$volumes, true);
+        return Plugin::getInstance()->getSettings()->includesVolume($asset->getVolume());
     }
 
     public function getText(int $assetId): string
@@ -150,6 +149,15 @@ class Documents extends Component
             ->orderBy(['d.dateUpdated' => SORT_DESC, 'd.assetId' => SORT_DESC])
             ->limit($limit)
             ->all();
+    }
+
+    /** @return string[] Names of the volumes whose files are not read */
+    public function getSkippedVolumes(): array
+    {
+        $settings = Plugin::getInstance()->getSettings();
+        $skipped = array_filter(Craft::$app->getVolumes()->getAllVolumes(), fn($volume) => !$settings->includesVolume($volume));
+
+        return array_values(array_map(fn($volume) => $volume->name, $skipped));
     }
 
     private function visible(): Query
